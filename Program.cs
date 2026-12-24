@@ -1,0 +1,21 @@
+using InventoryService;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+using MongoDB.Driver;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton<IMongoClient>(_ => new MongoClient(builder.Configuration["MongoDb:ConnectionString"] ?? "mongodb://localhost:27017"));
+builder.Services.AddSingleton(sp => sp.GetRequiredService<IMongoClient>().GetDatabase(builder.Configuration["MongoDb:Database"] ?? "InventoryDb"));
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+builder.Services.AddProblemDetails();
+builder.Services.AddSingleton<MongoContext>();
+builder.Services.AddScoped<IRepository, MongoRepository>();
+builder.Services.AddScoped<IService, InventoryServiceLogic>();
+var app = builder.Build();
+app.UseExceptionHandler();
+app.UseSwagger();
+app.UseSwaggerUI();
+app.MapControllers();
+app.Run();
